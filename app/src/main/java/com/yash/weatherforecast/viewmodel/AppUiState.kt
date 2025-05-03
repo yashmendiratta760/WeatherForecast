@@ -4,7 +4,7 @@ import com.yash.weatherforecast.data.Forecast
 import com.yash.weatherforecast.data.WeatherResponse
 
 data class AppUiState(
-    var city:String= "Enter city name",
+    var city:String= "",
     var temp : Double = Double.NaN,
     var temp_max : Double = Double.NaN,
     var temp_min : Double = Double.NaN,

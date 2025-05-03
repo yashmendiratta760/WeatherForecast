@@ -1,18 +1,10 @@
 package com.yash.weatherforecast.Screens.Components
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyHorizontalGrid
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -24,20 +16,18 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.yash.weatherforecast.R
 import com.yash.weatherforecast.viewmodel.ForeCastData
-import java.nio.DoubleBuffer
 
 @Composable
-fun TwoFourHourForecast(forecasts: List<ForeCastData>)
-{
-
-
-
-    LazyHorizontalGrid(rows = GridCells.Fixed(1),
+fun TwoFourHourForecast(forecasts: List<ForeCastData>) {
+    LazyRow(
         modifier = Modifier
-            .padding(8.dp)
-            .height(120.dp)) {
-        items(forecasts){ forecast->
-            val imageUrl = when(forecast.icon){
+            .padding(vertical = 8.dp)
+            .fillMaxWidth(),
+        contentPadding = PaddingValues(horizontal = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        items(forecasts) { forecast ->
+            val imageUrl = when (forecast.icon) {
                 "01d" -> R.drawable._1d
                 "02d" -> R.drawable._2d
                 "03d" -> R.drawable._3d
@@ -45,7 +35,7 @@ fun TwoFourHourForecast(forecasts: List<ForeCastData>)
                 "09d" -> R.drawable._9d
                 "10d" -> R.drawable._10d
                 "11d" -> R.drawable.a
-                "13d"-> R.drawable.b
+                "13d" -> R.drawable.b
                 "50d" -> R.drawable.c
                 "01n" -> R.drawable.moooooooonn
                 "02n" -> R.drawable._2n
@@ -54,52 +44,46 @@ fun TwoFourHourForecast(forecasts: List<ForeCastData>)
                 "04n" -> R.drawable._4d
                 "09n" -> R.drawable._9d
                 "11n" -> R.drawable.a
-                "13n"-> R.drawable.b
+                "13n" -> R.drawable.b
                 "50n" -> R.drawable.c
                 else -> R.drawable.load
             }
             val icon = painterResource(imageUrl)
-            ForecastCard(forecast.temp,icon,forecast.time)
+            ForecastCard(forecast.temp, icon, forecast.time)
         }
     }
-
 }
 
 @Composable
-fun ForecastCard(temp:Double,icon:Painter,time:String)
-{
+fun ForecastCard(temp: Double, icon: Painter, time: String) {
     Column(
-        modifier = Modifier.padding(8.dp),
+        modifier = Modifier
+            .width(80.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-
         Text(
             text = "${temp}°C",
             color = Color.White,
-            fontSize = 20.sp
+            fontSize = 16.sp
         )
-
         Image(
             painter = icon,
             contentDescription = "Weather Icon",
-            modifier = Modifier.size(60.dp)
+            modifier = Modifier
+                .size(50.dp)
+                .padding(vertical = 4.dp)
         )
-
         Text(
             text = time,
             color = Color.White,
-            fontSize = 20.sp
-
-
+            fontSize = 14.sp
         )
     }
 }
 
-@Preview
+@Preview(showBackground = true)
 @Composable
-fun preed()
-{
-
+fun PreviewHourlyForecast() {
     val dummyForecasts = listOf(
         ForeCastData(time = "10:00 AM", temp = 25.0, icon = "01d"),
         ForeCastData(time = "11:00 AM", temp = 26.5, icon = "02d"),
@@ -114,6 +98,3 @@ fun preed()
     )
     TwoFourHourForecast(dummyForecasts)
 }
-
-
-

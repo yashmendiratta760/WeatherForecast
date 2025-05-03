@@ -2,45 +2,22 @@ package com.yash.weatherforecast.Screens
 
 import android.os.Build
 import androidx.annotation.RequiresApi
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.livedata.observeAsState
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.yash.weatherforecast.Screens.Components.Header
-import com.yash.weatherforecast.Screens.Components.TextBox
+import com.yash.weatherforecast.Screens.Components.*
 import com.yash.weatherforecast.viewmodel.WeatherViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.yash.weatherforecast.Screens.Components.FiveDayCard
-import com.yash.weatherforecast.Screens.Components.TwoFourHourForecast
-import com.yash.weatherforecast.Screens.Components.WeatherCard
 
 @RequiresApi(Build.VERSION_CODES.O)
 @OptIn(ExperimentalMaterial3Api::class)
@@ -50,12 +27,13 @@ fun WeatherScreen() {
     val appViewModel: WeatherViewModel = viewModel(factory = WeatherViewModel.Factory)
     val uiState by appViewModel.uiState.collectAsState()
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    val scrollState = rememberScrollState()
 
     LaunchedEffect(Unit) {
-        appViewModel.getCurrentForecast("faridabad")
-        appViewModel.get24HourForecast("faridabad")
-        appViewModel.getFiveDayForecast("faridabad")
+        if (uiState.city.isBlank()) {
+            appViewModel.getCurrentForecast("faridabad")
+            appViewModel.get24HourForecast("faridabad")
+            appViewModel.getFiveDayForecast("faridabad")
+        }
     }
 
     Scaffold(
@@ -64,13 +42,12 @@ fun WeatherScreen() {
         LazyVerticalGrid(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding) // respects TopAppBar
-                .padding(top = 16.dp), // pushes content below TopAppBar
+                .padding(innerPadding)
+                .padding(top = 16.dp),
             verticalArrangement = Arrangement.Top,
             columns = GridCells.Fixed(1)
         ) {
             item {
-                // City input field
                 TextBox(
                     value = city,
                     onValueChange = { city = it },
@@ -91,17 +68,15 @@ fun WeatherScreen() {
             }
 
             item {
-                // Spacer to create some space between input and weather card
-                Spacer(modifier = Modifier.padding(20.dp))
+                Spacer(modifier = Modifier.height(12.dp))
             }
-
+            val firstDay = uiState.dailyForecast.firstOrNull()
             item {
-                // Display current weather
                 WeatherCard(
                     city = uiState.city,
                     iconCode = uiState.icon,
-                    MinTemp = uiState.temp_min.toString(),
-                    MaxTemp = uiState.temp_max.toString(),
+                    MinTemp = firstDay?.minTemp?.toString() ?: "--",
+                    MaxTemp = firstDay?.maxTemp?.toString() ?: "--",
                     Feelslike = uiState.feels_like.toString(),
                     WindSpeed = uiState.wind_speed.toString(),
                     Rain = uiState.rain.toString(),
@@ -113,23 +88,27 @@ fun WeatherScreen() {
             }
 
             item {
-                // Centering the Text
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.Center // This will center the text
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 8.dp),
+                    horizontalArrangement = Arrangement.Center
                 ) {
                     Text(
                         text = "5-day Forecast",
-                        fontSize = 40.sp
+                        style = MaterialTheme.typography.headlineMedium // More adaptive than fixed sp
                     )
                 }
             }
 
-            items(uiState.dailyForecast){
-                forecast->
-                FiveDayCard(forecast.date,forecast.minTemp.toString(),forecast.maxTemp.toString(),forecast.iconAtNoon )
+            items(uiState.dailyForecast) { forecast ->
+                FiveDayCard(
+                    date = forecast.date,
+                    mintemp = forecast.minTemp.toString(),
+                    maxtemp = forecast.maxTemp.toString(),
+                    iconCode = forecast.iconAtNoon
+                )
             }
         }
     }
 }
-
