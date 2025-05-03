@@ -15,7 +15,8 @@ data class AppUiState(
     var sunrise  :String = "",
     var sunset : String = "",
 
-    val forecasts: List<ForeCastData> = emptyList()
+    val forecasts: List<ForeCastData> = emptyList(),
+    val dailyForecast : List<DailyForecast> = emptyList()
 
 )
 
@@ -23,4 +24,11 @@ data class ForeCastData(
     val time:String = "",
     val icon:String = "",
     val temp:Double = 0.0
+)
+
+data class DailyForecast(
+    val date: String,
+    val minTemp: Double,
+    val maxTemp: Double,
+    val iconAtNoon: String
 )

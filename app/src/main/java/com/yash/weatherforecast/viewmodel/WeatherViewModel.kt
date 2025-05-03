@@ -104,6 +104,51 @@ class WeatherViewModel(private val repository: NetworkWeatherRepository) : ViewM
         }
     }
 
+    fun getFiveDayForecast(city: String) {
+        viewModelScope.launch {
+            val coordinates = repository.getCoordinates(city)
+            val lat = coordinates.first().lat
+            val lon = coordinates.first().lon
+            try {
+                // Get the full forecast from the repository
+                val response = repository.getForecast(lat, lon)
+
+                // Group the forecast data by date (to filter out only 5 days)
+                val groupedByDate = response.list.groupBy {
+                    // Extract date part (ignore time)
+                    it.dt_txt.substring(0, 10)
+                }
+
+                // Process the grouped data into a list of `DailyForecast`
+                val dailyForecast = groupedByDate.map { (date, forecasts) ->
+                    val minTemp = forecasts.minOf { it.main.temp_min }
+                    val maxTemp = forecasts.maxOf { it.main.temp_max }
+
+                    // Find the forecast closest to noon (12:00)
+                    val noonForecast = forecasts.find { it.dt_txt.contains("12:00:00") } ?: forecasts[0]
+
+                    DailyForecast(
+                        date = date,
+                        minTemp = minTemp,
+                        maxTemp = maxTemp,
+                        iconAtNoon = noonForecast.weather.firstOrNull()?.icon ?: ""
+                    )
+                }
+
+                // Update the state with the processed daily forecast
+                _uiState.update {
+                    it.copy(dailyForecast = dailyForecast.take(5))
+                }
+            } catch (e: Exception) {
+                // Handle any errors (e.g., network or parsing issues)
+                _uiState.update {
+                    it.copy(dailyForecast = emptyList())
+                }
+            }
+        }
+    }
+
+
 
 
 
