@@ -12,7 +12,7 @@ interface AppContainer
 class DefaultAppContainer : AppContainer
 {
     val retrofit = Retrofit.Builder()
-        .baseUrl("https://api.openweathermap.org/data/2.5/")
+        .baseUrl("https://api.openweathermap.org/")
         .addConverterFactory(GsonConverterFactory.create())
         .build()
 

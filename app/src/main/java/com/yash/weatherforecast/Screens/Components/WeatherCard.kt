@@ -13,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusModifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontStyle
@@ -21,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.yash.weatherforecast.R
+import com.yash.weatherforecast.viewmodel.ForeCastData
 
 
 @Composable
@@ -33,7 +35,8 @@ fun WeatherCard(city:String,
                 Rain:String,
                 Sunrise:String,
                 Sunset:String,
-                temp:String)
+                temp:String,
+                forecasts: List<ForeCastData>)
 {
     Column {
         Column(modifier = Modifier.fillMaxWidth(),horizontalAlignment = Alignment.CenterHorizontally) {
@@ -72,6 +75,10 @@ fun WeatherCard(city:String,
 
 
         }
+        Spacer(modifier = Modifier.padding(10.dp))
+        TwoFourHourForecast(
+            forecasts = forecasts
+        )
         UiValueCard(valueName = "Temp Min", value = MinTemp+"°C")
         UiValueCard(valueName = "Temp Max", value = MaxTemp+"°C")
         UiValueCard(valueName = "Feels like", value = Feelslike+"°C")

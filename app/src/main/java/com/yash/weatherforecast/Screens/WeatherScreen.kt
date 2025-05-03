@@ -13,6 +13,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -31,6 +32,7 @@ import com.yash.weatherforecast.Screens.Components.Header
 import com.yash.weatherforecast.Screens.Components.TextBox
 import com.yash.weatherforecast.viewmodel.WeatherViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.yash.weatherforecast.Screens.Components.TwoFourHourForecast
 import com.yash.weatherforecast.Screens.Components.WeatherCard
 
 @RequiresApi(Build.VERSION_CODES.O)
@@ -43,7 +45,8 @@ fun WeatherScreen() {
     val uiState by appViewModel.uiState.collectAsState()
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     LaunchedEffect(Unit) {
-        appViewModel.getForecast("faridabad")
+        appViewModel.getCurrentForecast("faridabad")
+        appViewModel.get24HourForecast("faridabad")
     }
     Scaffold(
         topBar = { Header(scrollBehaviour = scrollBehavior) }
@@ -69,9 +72,11 @@ fun WeatherScreen() {
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp),
                 onSearchClick = {
-                    appViewModel.getForecast(city)
+                    appViewModel.getCurrentForecast(city)
+                    appViewModel.get24HourForecast(city)
                 }
             )
+
 
             Spacer(modifier = Modifier.padding(20.dp))
 
@@ -85,7 +90,8 @@ fun WeatherScreen() {
                 Rain = uiState.rain.toString(),
                 Sunrise = uiState.sunrise,
                 Sunset = uiState.sunset,
-                temp = uiState.temp.toString()
+                temp = uiState.temp.toString(),
+                forecasts = uiState.forecasts
             )
 
         }

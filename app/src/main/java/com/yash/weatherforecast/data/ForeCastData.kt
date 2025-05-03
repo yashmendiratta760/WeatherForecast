@@ -1,25 +1,38 @@
 package com.yash.weatherforecast.data
 
+import com.google.gson.annotations.SerializedName
+
 data class WeatherResponse(
-    val coord: Coord,
-    val weather: List<Weather>,
-    val base: String,
-    val main: Main,
-    val visibility: Int,
-    val wind: Wind,
-    val rain: Rain,
-    val clouds: Clouds,
-    val dt: Long,
-    val sys: Sys,
-    val timezone: Int,
-    val id: Int,
-    val name: String,
-    val cod: Int
+    val cod: String,
+    val message: Int,
+    val cnt: Int,
+    val list: List<Forecast>,
+    val city: City
 )
 
-data class Coord(
-    val lon: Double,
-    val lat: Double
+data class Forecast(
+    val dt: Long,
+    val main: Main,
+    val weather: List<Weather>,
+    val clouds: Clouds,
+    val wind: Wind,
+    val visibility: Int,
+    val pop: Double,
+    val rain: Rain?, // Nullable: not always present
+    val sys: Sys,
+    val dt_txt: String
+)
+
+data class Main(
+    val temp: Double,
+    val feels_like: Double,
+    val temp_min: Double,
+    val temp_max: Double,
+    val pressure: Int,
+    val sea_level: Int,
+    val grnd_level: Int,
+    val humidity: Int,
+    val temp_kf: Double
 )
 
 data class Weather(
@@ -29,15 +42,8 @@ data class Weather(
     val icon: String
 )
 
-data class Main(
-    val temp: Double,
-    val feels_like: Double,
-    val temp_min: Double,
-    val temp_max: Double,
-    val pressure: Int,
-    val humidity: Int,
-    val sea_level: Int,
-    val grnd_level: Int
+data class Clouds(
+    val all: Int
 )
 
 data class Wind(
@@ -47,17 +53,26 @@ data class Wind(
 )
 
 data class Rain(
-    val `1h`: Double
-)
-
-data class Clouds(
-    val all: Int
+    @SerializedName("3h") val h3: Double? = null
 )
 
 data class Sys(
-    val type: Int,
+    val pod: String
+)
+
+data class City(
     val id: Int,
+    val name: String,
+    val coord: Coord,
     val country: String,
+    val population: Int,
+    val timezone: Int,
     val sunrise: Long,
     val sunset: Long
 )
+
+data class Coord(
+    val lat: Double,
+    val lon: Double
+)
+

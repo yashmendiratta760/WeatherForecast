@@ -34,19 +34,21 @@ class WeatherViewModel(private val repository: NetworkWeatherRepository) : ViewM
 
 
     @RequiresApi(Build.VERSION_CODES.O)
-    fun getForecast(city: String)
+    fun getCurrentForecast(city: String)
     {
         viewModelScope.launch {
-            val forecast = repository.getForecast(city)
-            val temp = forecast.main.temp
-            val temp_min = forecast.main.temp_min
-            val temp_max = forecast.main.temp_max
-            val feels_like = forecast.main.feels_like
-            val icon = forecast.weather.first().icon
-            val wind_speed = forecast.wind.speed
-            val rain = forecast.rain?.`1h` ?: 0.0
-            val sunrise = formatUnixTime(forecast.sys.sunrise)
-            val sunset = formatUnixTime(forecast.sys.sunset)
+            val coordinates = repository.getCoordinates(city)
+            val forecast = repository.getForecast(coordinates.first().lat,coordinates.first().lon)
+            val currentForecast = forecast.list.first()
+            val temp = currentForecast.main.temp
+            val temp_min = currentForecast.main.temp_min
+            val temp_max = currentForecast.main.temp_max
+            val feels_like = currentForecast.main.feels_like
+            val icon = currentForecast.weather.first().icon
+            val wind_speed = currentForecast.wind.speed
+            val rain = currentForecast.rain?.h3 ?: 0.0
+            val sunrise = formatUnixTime(forecast.city.sunrise)
+            val sunset = formatUnixTime(forecast.city.sunset)
             _uiState.update { currentState ->
                 currentState.copy(city = city.split(" ").joinToString(" ") { it.capitalize() },
                     temp = temp,
@@ -63,6 +65,45 @@ class WeatherViewModel(private val repository: NetworkWeatherRepository) : ViewM
 
 
     }
+
+    @RequiresApi(Build.VERSION_CODES.O)
+    fun get24HourForecast(city: String) {
+        viewModelScope.launch {
+            val coordinates = repository.getCoordinates(city)
+            val lat = coordinates.firstOrNull()?.lat
+            val lon = coordinates.firstOrNull()?.lon
+
+            if (lat != null && lon != null) {
+                val forecast = repository.getForecast(lat, lon)
+
+
+                val currentTime = System.currentTimeMillis() / 1000
+                val twentyFourHoursLater = currentTime + 24 * 60 * 60
+
+                val forecastsForNext24Hours = forecast.list.filter { forecastItem ->
+                    forecastItem.dt in currentTime..twentyFourHoursLater
+                }
+
+
+                val forecastDataList = forecastsForNext24Hours.map { forecastItem ->
+                    ForeCastData(
+                        time = formatUnixTime(forecastItem.dt),
+                        icon = forecastItem.weather.first().icon,
+                        temp = forecastItem.main.temp
+                    )
+                }
+
+                // Update UI state (if necessary)
+                _uiState.update { currentState ->
+                    currentState.copy(
+                        city = city.split(" ").joinToString(" ") { it.capitalize() },
+                        forecasts = forecastDataList
+                    )
+                }
+            }
+        }
+    }
+
 
 
 
