@@ -2,15 +2,18 @@ package com.yash.weatherforecast.Screens
 
 import android.os.Build
 import androidx.annotation.RequiresApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -36,7 +39,7 @@ fun WeatherScreen() {
         }
     }
 
-    Scaffold(
+    Scaffold(modifier = Modifier.background(MaterialTheme.colorScheme.background),
         topBar = { Header(scrollBehaviour = scrollBehavior) }
     ) { innerPadding ->
         LazyVerticalGrid(
@@ -58,7 +61,8 @@ fun WeatherScreen() {
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp),
+                        .padding(horizontal = 10.dp)
+                        .clip(RoundedCornerShape(50.dp)),
                     onSearchClick = {
                         appViewModel.getCurrentForecast(city)
                         appViewModel.get24HourForecast(city)
@@ -70,6 +74,7 @@ fun WeatherScreen() {
             item {
                 Spacer(modifier = Modifier.height(12.dp))
             }
+
             val firstDay = uiState.dailyForecast.firstOrNull()
             item {
                 WeatherCard(

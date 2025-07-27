@@ -46,9 +46,13 @@ fun Header(modifier: Modifier = Modifier,
                         )
                 Text(text = "Weather App",
                     fontSize = 35.sp,
-                    modifier=Modifier.padding(end = 25.dp))
+                    modifier=Modifier.padding(end = 25.dp),
+                    color = if(isDarkTheme) Color.White else Color.Black)
             }
         },
+        colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = if (isDarkTheme) Dark else light // 👈 Use your theme colors
+        ),
         scrollBehavior = scrollBehaviour
 
 

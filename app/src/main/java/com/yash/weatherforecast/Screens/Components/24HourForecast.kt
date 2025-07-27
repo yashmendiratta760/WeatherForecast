@@ -1,6 +1,7 @@
 package com.yash.weatherforecast.Screens.Components
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -55,7 +56,9 @@ fun TwoFourHourForecast(forecasts: List<ForeCastData>) {
 }
 
 @Composable
-fun ForecastCard(temp: Double, icon: Painter, time: String) {
+fun ForecastCard(temp: Double, icon: Painter, time: String,
+                 isDarkTheme: Boolean = isSystemInDarkTheme()
+) {
     Column(
         modifier = Modifier
             .width(80.dp),
@@ -63,7 +66,7 @@ fun ForecastCard(temp: Double, icon: Painter, time: String) {
     ) {
         Text(
             text = "${temp}°C",
-            color = Color.White,
+            color = if(isDarkTheme) Color.White else Color.Black,
             fontSize = 16.sp
         )
         Image(
@@ -75,7 +78,7 @@ fun ForecastCard(temp: Double, icon: Painter, time: String) {
         )
         Text(
             text = time,
-            color = Color.White,
+            color = if(isDarkTheme) Color.White else Color.Black,
             fontSize = 14.sp
         )
     }

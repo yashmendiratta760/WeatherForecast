@@ -1,12 +1,14 @@
 package com.yash.weatherforecast.Screens.Components
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -25,7 +27,8 @@ fun WeatherCard(
     Sunrise: String,
     Sunset: String,
     temp: String,
-    forecasts: List<ForeCastData>
+    forecasts: List<ForeCastData>,
+    isDarkTheme: Boolean = isSystemInDarkTheme()
 ) {
     Column {
         Column(
@@ -36,7 +39,8 @@ fun WeatherCard(
             Text(
                 text = city,
                 style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.SemiBold,
+                color =  if (isDarkTheme) Color.White else Color.Black
             )
 
             Spacer(modifier = Modifier.height(6.dp))
@@ -45,7 +49,8 @@ fun WeatherCard(
             Text(
                 text = "$temp°C",
                 style = MaterialTheme.typography.headlineLarge,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                color =  if (isDarkTheme) Color.White else Color.Black
             )
 
             // Icon mapping

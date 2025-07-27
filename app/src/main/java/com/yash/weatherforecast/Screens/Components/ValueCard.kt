@@ -1,5 +1,6 @@
 package com.yash.weatherforecast.Screens.Components
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
@@ -17,7 +18,8 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun UiValueCard(
     valueName: String,
-    value: String
+    value: String,
+    isDarkTheme: Boolean = isSystemInDarkTheme()
 ) {
     Card(
         modifier = Modifier
@@ -39,14 +41,14 @@ fun UiValueCard(
         ) {
             Text(
                 text = valueName,
-                color = Color.White,
+                color = if(isDarkTheme) Color.White else Color.Black,
                 style = MaterialTheme.typography.bodyLarge,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
             Text(
                 text = value,
-                color = Color.White,
+                color = if(isDarkTheme) Color.White else Color.Black,
                 style = MaterialTheme.typography.bodyLarge,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
