@@ -165,7 +165,7 @@ class WeatherViewModel(private val repository: NetworkWeatherRepository) : ViewM
     {
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
-                val application =(this[APPLICATION_KEY] as MainApplication)
+                val application = (this[APPLICATION_KEY] as MainApplication)
                 val weatherRepository = application.container.weatherRepository
                 WeatherViewModel(weatherRepository)
             }
